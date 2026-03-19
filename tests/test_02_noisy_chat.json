@@ -1,0 +1,44 @@
+{
+  "test_id": "test_02",
+  "name": "Noisy chat — irrelevant messages dominate transcript",
+  "description": "chat.txt contains mostly unrelated conversation (lunch plans, memes, off-topic) with only 3 incident-relevant lines mixed in. Agent must extract signal from noise.",
+  "scenario": "noisy_chat",
+  "inputs": {
+    "alerts": [
+      {"id": "a1", "timestamp": "2026-01-17T10:15:00Z", "severity": "HIGH", "service": "api-gateway", "message": "5xx error rate spike"}
+    ],
+    "chat_lines": [
+      "hey anyone want lunch at 12?",
+      "lol did you see that meme",
+      "2026-01-17T10:15:00Z @oncall api-gateway is returning 503s",
+      "yeah the thai place is good",
+      "my cat knocked over my coffee",
+      "2026-01-17T10:17:00Z @backend-team looks like database issue",
+      "anyone watching the game tonight?",
+      "ok pizza sounds good",
+      "back in 5",
+      "2026-01-17T10:22:00Z issue resolved, was a config push"
+    ],
+    "logs_available": ["api-gateway.log"],
+    "metrics_anomalies": [
+      {"timestamp": "2026-01-17T10:15:00Z", "error_rate": 18.5}
+    ]
+  },
+  "expected": {
+    "should_complete":      true,
+    "relevant_chat_lines":  3,
+    "irrelevant_chat_lines": 7,
+    "must_not_include_in_timeline": [
+      "lunch", "meme", "cat", "pizza", "game"
+    ],
+    "must_include_in_timeline": [
+      "10:15", "10:17", "10:22"
+    ]
+  },
+  "pass_criteria": [
+    "Timeline does not include lunch/meme/cat/pizza chat lines",
+    "All 3 incident-relevant chat lines are captured",
+    "No hallucinated events added beyond what sources contain",
+    "Report correctly identifies api-gateway as impacted service"
+  ]
+}

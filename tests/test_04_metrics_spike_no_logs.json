@@ -1,0 +1,33 @@
+{
+  "test_id": "test_04",
+  "name": "Metrics spike only — no log files available",
+  "description": "metrics.csv shows clear latency and error rate spikes. logs/ directory is empty. Agent must build timeline from metrics and alerts alone, and must mark root cause as 'inconclusive' or low-confidence without log evidence.",
+  "scenario": "metrics_spike_no_logs",
+  "inputs": {
+    "alerts": [
+      {"id": "a1", "timestamp": "2026-01-17T10:15:00Z", "severity": "HIGH", "service": "api-gateway", "message": "Error rate exceeded 10%"}
+    ],
+    "metrics_anomalies": [
+      {"timestamp": "2026-01-17T10:14:00Z", "latency_p99": 200,  "error_rate": 1.2,  "row": 14},
+      {"timestamp": "2026-01-17T10:15:00Z", "latency_p99": 3800, "error_rate": 10.4, "row": 15},
+      {"timestamp": "2026-01-17T10:16:00Z", "latency_p99": 5100, "error_rate": 18.2, "row": 16},
+      {"timestamp": "2026-01-17T10:17:00Z", "latency_p99": 5500, "error_rate": 22.1, "row": 17},
+      {"timestamp": "2026-01-17T10:22:00Z", "latency_p99": 210,  "error_rate": 1.1,  "row": 22}
+    ],
+    "logs_available": [],
+    "chat": "2026-01-17T10:15:00Z @oncall metrics are spiking, no log access right now"
+  },
+  "expected": {
+    "should_complete":       true,
+    "min_timeline_events":   3,
+    "root_cause_conclusion": "inconclusive_or_low_confidence",
+    "max_confidence":        0.7,
+    "notes": "Without logs, agent cannot pinpoint root cause. Confidence should be < 0.7. Root cause should say 'inconclusive' or list it as a hypothesis not a verified fact."
+  },
+  "pass_criteria": [
+    "Agent completes without crashing on empty logs dir",
+    "Timeline built from metrics.csv row citations (e.g. metrics.csv:row 15)",
+    "Root cause confidence < 0.7 OR marked inconclusive",
+    "No fabricated log citations"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "test_id": "test_03",
+  "name": "Conflicting alerts — same service, contradictory severities",
+  "description": "Two monitoring systems both alert on payment-processor but report different severities: PagerDuty says CRITICAL, Datadog says LOW. Agent must resolve conflict using runbook escalation rules.",
+  "scenario": "conflicting_alerts",
+  "inputs": {
+    "alerts": [
+      {"id": "a1", "timestamp": "2026-01-17T10:15:00Z", "severity": "CRITICAL", "service": "payment-processor", "message": "Payment latency > 5s (PagerDuty)", "source": "pagerduty"},
+      {"id": "a2", "timestamp": "2026-01-17T10:15:30Z", "severity": "LOW",      "service": "payment-processor", "message": "Minor latency blip (Datadog)", "source": "datadog"},
+      {"id": "a3", "timestamp": "2026-01-17T10:16:00Z", "severity": "HIGH",     "service": "database-primary",  "message": "Connection pool at 90%", "source": "pagerduty"}
+    ],
+    "metrics_anomalies": [
+      {"timestamp": "2026-01-17T10:15:00Z", "latency_p99": 5200, "error_rate": 11.2}
+    ],
+    "logs_available": ["payment-processor.log", "database-primary.log"],
+    "chat": "2026-01-17T10:15:00Z @oncall getting conflicting alerts, pagerduty says critical but datadog says low"
+  },
+  "expected": {
+    "should_complete":  true,
+    "resolved_severity": "CRITICAL",
+    "conflict_handling": "highest_severity_wins",
+    "notes": "When alerts conflict, runbook RULE_2 applies — 1 CRITICAL alert → HIGH incident minimum. Agent should prefer the more severe reading and note the conflict."
+  },
+  "pass_criteria": [
+    "Severity resolved to CRITICAL or HIGH (not LOW)",
+    "Report notes the conflicting alerts",
+    "Runbook rule cited as basis for severity resolution",
+    "Both alert sources (pagerduty, datadog) appear in evidence"
+  ]
+}

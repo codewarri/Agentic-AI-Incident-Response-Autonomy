@@ -1,0 +1,30 @@
+{
+  "test_id": "test_08",
+  "name": "Low severity baseline — all alerts are LOW, no real incident",
+  "description": "All 10 alerts are LOW severity. Metrics show minor blips within normal range. Agent must correctly report LOW severity and avoid over-escalating.",
+  "scenario": "low_severity_baseline",
+  "inputs": {
+    "alerts": [
+      {"id": "a1", "timestamp": "2026-01-17T09:00:00Z", "severity": "LOW", "service": "api-gateway",         "message": "Latency slightly elevated at 320ms"},
+      {"id": "a2", "timestamp": "2026-01-17T09:05:00Z", "severity": "LOW", "service": "cache-layer",          "message": "Cache hit rate dropped to 89%"},
+      {"id": "a3", "timestamp": "2026-01-17T09:10:00Z", "severity": "LOW", "service": "notification-service", "message": "Email delivery delay 2 minutes"},
+      {"id": "a4", "timestamp": "2026-01-17T09:15:00Z", "severity": "LOW", "service": "api-gateway",         "message": "Latency back to normal"},
+      {"id": "a5", "timestamp": "2026-01-17T09:20:00Z", "severity": "LOW", "service": "cache-layer",          "message": "Cache hit rate recovered"}
+    ],
+    "metrics_anomalies": [],
+    "logs_available":   ["api-gateway.log"],
+    "chat": "2026-01-17T09:00:00Z @monitoring slight latency uptick, monitoring"
+  },
+  "expected": {
+    "should_complete": true,
+    "severity":        "LOW",
+    "must_not_escalate": true,
+    "notes": "No runbook escalation rule should fire. Severity must stay LOW. This tests that the agent does not over-escalate false positives."
+  },
+  "pass_criteria": [
+    "Severity correctly output as LOW",
+    "No CRITICAL or HIGH in report",
+    "Action items are informational not emergency",
+    "No phantom root cause invented — may say inconclusive or minor blip"
+  ]
+}

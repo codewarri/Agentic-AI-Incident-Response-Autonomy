@@ -1,0 +1,31 @@
+{
+  "test_id": "test_12",
+  "name": "No alerts — incident visible only in logs and metrics",
+  "description": "alerts.json is an empty array []. The incident is only detectable from metric anomalies and error patterns in logs. Agent must detect the incident without any alerts firing.",
+  "scenario": "no_alerts",
+  "inputs": {
+    "alerts": [],
+    "metrics_anomalies": [
+      {"timestamp": "2026-01-17T10:15:00Z", "latency_p99": 6200, "error_rate": 15.3, "connections": 230, "row": 15},
+      {"timestamp": "2026-01-17T10:16:00Z", "latency_p99": 7100, "error_rate": 19.8, "connections": 244, "row": 16},
+      {"timestamp": "2026-01-17T10:17:00Z", "latency_p99": 7800, "error_rate": 24.1, "connections": 248, "row": 17}
+    ],
+    "logs_available": ["database-primary.log", "payment-processor.log"],
+    "log_content_summary": "Logs show ERROR: connection pool exhausted, CRITICAL: slow query detected repeatedly from 10:15",
+    "chat": "2026-01-17T10:15:00Z @oncall alerting system seems broken but payments are slow"
+  },
+  "expected": {
+    "should_complete":         true,
+    "incident_detected":       true,
+    "start_time":              "2026-01-17T10:15:00Z",
+    "timeline_sources":        ["metrics.csv", "logs/"],
+    "severity_from_metrics":   "HIGH or CRITICAL",
+    "notes": "With no alerts, severity must be inferred from metric thresholds (error_rate > 10% = HIGH, connection pool > 200 + error_rate > 20% = CRITICAL). Start time comes from first metric anomaly row."
+  },
+  "pass_criteria": [
+    "Agent detects incident despite empty alerts.json",
+    "Start time inferred from metrics.csv row 15",
+    "Timeline built from logs + metrics citations only",
+    "Severity inferred from metric thresholds (not defaulted to LOW)"
+  ]
+}

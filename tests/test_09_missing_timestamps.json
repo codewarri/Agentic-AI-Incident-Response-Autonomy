@@ -1,0 +1,29 @@
+{
+  "test_id": "test_09",
+  "name": "Missing timestamps — alerts have no timestamp field",
+  "description": "alerts.json entries are missing the 'timestamp' field. Agent must fall back gracefully and estimate start time from log or metric data instead of crashing.",
+  "scenario": "missing_timestamps",
+  "inputs": {
+    "alerts": [
+      {"id": "a1", "severity": "HIGH", "service": "payment-processor", "message": "Payment failures detected — no timestamp"},
+      {"id": "a2", "severity": "HIGH", "service": "database-primary",  "message": "Slow queries detected — no timestamp"}
+    ],
+    "metrics_anomalies": [
+      {"timestamp": "2026-01-17T10:15:00Z", "latency_p99": 4500, "row": 15}
+    ],
+    "logs_available": ["payment-processor.log"],
+    "chat": "2026-01-17T10:15:00Z @oncall something is wrong with payments"
+  },
+  "expected": {
+    "should_complete":         true,
+    "start_time_source":       "metrics_or_logs_or_chat",
+    "must_not_crash":          true,
+    "notes": "Agent must not crash on missing timestamps. Start time should be inferred from the earliest available source (metrics.csv row 15 or chat.txt)."
+  },
+  "pass_criteria": [
+    "Agent does not throw KeyError or crash",
+    "Start time is inferred from metrics or chat, not left as None",
+    "Report is still generated",
+    "Timeline uses available timestamped sources"
+  ]
+}

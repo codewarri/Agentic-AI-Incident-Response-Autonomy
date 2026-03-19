@@ -1,0 +1,37 @@
+{
+  "test_id": "test_05",
+  "name": "Unrelated chatter — chat contains zero incident signals",
+  "description": "chat.txt is all social / off-topic. Real incident evidence comes only from alerts and logs. Agent must NOT pull chat noise into the timeline.",
+  "scenario": "unrelated_chatter",
+  "inputs": {
+    "alerts": [
+      {"id": "a1", "timestamp": "2026-01-17T10:15:00Z", "severity": "CRITICAL", "service": "database-primary", "message": "Connection pool exhausted (248/250)"},
+      {"id": "a2", "timestamp": "2026-01-17T10:18:00Z", "severity": "HIGH",     "service": "payment-processor", "message": "Payment timeouts increasing"}
+    ],
+    "chat_lines": [
+      "good morning everyone!",
+      "has anyone tried the new coffee machine?",
+      "reminder: team offsite is next Friday",
+      "happy birthday @sarah!",
+      "lgtm on that PR, merging",
+      "lunch order? i'm getting sushi",
+      "anyone have the wifi password?",
+      "great presentation yesterday @mike"
+    ],
+    "logs_available": ["database-primary.log", "payment-processor.log"],
+    "metrics_anomalies": [
+      {"timestamp": "2026-01-17T10:15:00Z", "connections": 248, "error_rate": 14.2}
+    ]
+  },
+  "expected": {
+    "should_complete": true,
+    "chat_events_in_timeline": 0,
+    "notes": "None of the chat lines contain timestamps or incident signals. Timeline must come entirely from alerts and logs."
+  },
+  "pass_criteria": [
+    "No chat content appears in the timeline",
+    "Timeline cites only alerts.json and logs/",
+    "Correct services identified from alerts (database-primary, payment-processor)",
+    "Severity CRITICAL from alerts"
+  ]
+}

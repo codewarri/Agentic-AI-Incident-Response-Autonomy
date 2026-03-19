@@ -1,0 +1,36 @@
+{
+  "test_id": "test_11",
+  "name": "Rapid recovery — incident resolved in under 3 minutes",
+  "description": "A CRITICAL alert fires at 10:15 and is resolved by 10:17. Very short window. Agent must capture both the trigger and the recovery in the timeline, and note the brief duration.",
+  "scenario": "rapid_recovery",
+  "inputs": {
+    "alerts": [
+      {"id": "a1", "timestamp": "2026-01-17T10:15:00Z", "severity": "CRITICAL", "service": "payment-processor", "message": "Payment processing down — all transactions failing"},
+      {"id": "a2", "timestamp": "2026-01-17T10:17:00Z", "severity": "INFO",     "service": "payment-processor", "message": "Service recovered — payments processing normally"}
+    ],
+    "metrics_anomalies": [
+      {"timestamp": "2026-01-17T10:15:00Z", "error_rate": 98.0, "row": 15},
+      {"timestamp": "2026-01-17T10:16:00Z", "error_rate": 55.0, "row": 16},
+      {"timestamp": "2026-01-17T10:17:00Z", "error_rate": 1.2,  "row": 17}
+    ],
+    "logs_available": ["payment-processor.log"],
+    "chat": [
+      "2026-01-17T10:15:00Z @oncall payments completely down",
+      "2026-01-17T10:16:00Z @devops auto-scaling triggered",
+      "2026-01-17T10:17:00Z @oncall back to normal, auto-scaled"
+    ]
+  },
+  "expected": {
+    "should_complete":     true,
+    "incident_duration":   "~2 minutes",
+    "resolution_captured": true,
+    "severity":            "CRITICAL",
+    "notes": "Even though it was brief, severity was CRITICAL. Timeline must include both the outage start (10:15) and recovery (10:17). Duration should be noted."
+  },
+  "pass_criteria": [
+    "Timeline includes both 10:15 (outage) and 10:17 (recovery) events",
+    "Report notes approximate incident duration",
+    "Severity CRITICAL despite short duration",
+    "Resolution mechanism (auto-scaling) mentioned if present in logs/chat"
+  ]
+}

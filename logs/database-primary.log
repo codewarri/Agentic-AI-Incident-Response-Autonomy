@@ -1,0 +1,27 @@
+[2026-01-17 10:08:00] INFO: Database primary node started, replication lag: 0ms
+[2026-01-17 10:08:30] INFO: Connection pool initialized: max=250 connections
+[2026-01-17 10:10:00] INFO: Replication sync complete, ready for transactions
+[2026-01-17 10:14:00] INFO: Active connections: 85, CPU utilization: 35%
+[2026-01-17 10:15:00] INFO: Payment processor batch starting, connection count: 92
+[2026-01-17 10:15:30] WARN: Slow query detected: UPDATE payments SET status='confirmed' WHERE id IN (...) (execution_time=1250ms)
+[2026-01-17 10:16:00] WARN: Connection count spiking: 145 active connections (57% of pool)
+[2026-01-17 10:16:15] WARN: CPU utilization increased: 58%
+[2026-01-17 10:16:30] ERROR: Multiple slow queries detected on payment_status_idx scan
+[2026-01-17 10:16:45] CRITICAL: Connection pool at 198/250 (79% utilization)
+[2026-01-17 10:17:00] CRITICAL: CPU usage at 72%, query performance degrading
+[2026-01-17 10:17:15] CRITICAL: Connection pool at 245/250 - CRITICAL threshold
+[2026-01-17 10:17:30] ERROR: New connection request rejected - pool exhausted (attempt from payment-processor@10.0.1.45)
+[2026-01-17 10:17:45] ERROR: Replication lag increased to 2300ms due to write load
+[2026-01-17 10:18:00] CRITICAL: CPU at 95% - heavy query load from payment processing
+[2026-01-17 10:18:15] WARN: Query queue depth: 45 pending queries
+[2026-01-17 10:18:30] CRITICAL: Detected query: SELECT * FROM payments WHERE created_at > '2026-01-17 10:15:00' causing full table scan
+[2026-01-17 10:18:45] INFO: Query planner analyzing inefficient execution paths
+[2026-01-17 10:19:00] INFO: Slow query log entry: Sequential scan on 2.3M row table without index (queries_slow.log:line 456)
+[2026-01-17 10:19:15] INFO: Performance degrades due to version 2.4.1 using different query planner
+[2026-01-17 10:19:30] WARN: Connection count reducing as payment-processor enters fallback: 220 connections
+[2026-01-17 10:20:00] INFO: Rollback initiated by payment processor - new connections stable at 150
+[2026-01-17 10:20:15] INFO: Query performance improving with version 2.3.8 execution plans
+[2026-01-17 10:21:00] INFO: CPU utilization dropping: 55%
+[2026-01-17 10:21:30] INFO: Connection pool normalized: 95 active connections
+[2026-01-17 10:22:00] INFO: Replication lag recovered to 15ms
+[2026-01-17 10:23:00] INFO: Database fully recovered - all metrics nominal

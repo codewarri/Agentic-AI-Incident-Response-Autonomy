@@ -1,0 +1,107 @@
+{
+  "incident_id": "gold_case_2026_01_17",
+  "expected": {
+    "impacted_services": [
+      "payment-processor",
+      "database-primary",
+      "api-gateway",
+      "cache-layer",
+      "notification-service"
+    ],
+    "expected_severity": "CRITICAL",
+    "expected_start_time": "2026-01-17T10:15:00Z",
+    "timeline_anchors": [
+      {
+        "time": "2026-01-17T10:10:00Z",
+        "event": "Version 2.4.1 deployment",
+        "evidence": "chat.txt:L6-L8, payment-processor.log:L1"
+      },
+      {
+        "time": "2026-01-17T10:15:00Z",
+        "event": "Latency spike to 5.2s (p99)",
+        "evidence": "alerts.json:L1-L2, metrics.csv:row 5"
+      },
+      {
+        "time": "2026-01-17T10:16:00Z",
+        "event": "Error rate exceeded 10%",
+        "evidence": "alerts.json:L3-L5, metrics.csv:row 18"
+      },
+      {
+        "time": "2026-01-17T10:17:00Z",
+        "event": "Database connection pool exhaustion at 245/250",
+        "evidence": "database-primary.log:L25, metrics.csv:row 43"
+      },
+      {
+        "time": "2026-01-17T10:18:15Z",
+        "event": "Automatic rollback initiated to v2.3.8",
+        "evidence": "chat.txt:L15, payment-processor.log:L44"
+      },
+      {
+        "time": "2026-01-17T10:19:00Z",
+        "event": "System recovery begins",
+        "evidence": "payment-processor.log:L50, metrics.csv:row 10"
+      },
+      {
+        "time": "2026-01-17T10:23:00Z",
+        "event": "Incident fully resolved",
+        "evidence": "chat.txt:L21, payment-processor.log:L60"
+      }
+    ],
+    "root_cause_analysis": {
+      "verified_root_cause": "Version 2.4.1 query planner regression causing full table scans",
+      "chain_of_events": [
+        "v2.4.1 deployed at 10:10 UTC",
+        "Query planner changed database access patterns",
+        "Payment validation queries became inefficient (full table scan on 2.3M row table)",
+        "Database CPU spiked to 97%",
+        "Connection pool exhausted (245/250)",
+        "Payment processor timeouts",
+        "Error rate exceeded 10%",
+        "Circuit breaker triggered rollback",
+        "v2.3.8 restored efficient query execution",
+        "System recovered in ~5 minutes"
+      ],
+      "supporting_evidence": [
+        "payment-processor.log:L27-L35 - query performance degradation",
+        "database-primary.log:L27 - query planner change detection",
+        "metrics.csv:rows 5-25 - latency and error spike correlation",
+        "chat.txt:L6-L10 - team identified version 2.4.1 as cause",
+        "metrics.csv:rows 30-40 - recovery after rollback"
+      ]
+    },
+    "severity_justification": "CRITICAL because payment processing errors exceeded 10% and customer-facing payment service was down",
+    "expected_action_items": [
+      "Block v2.4.1 from production",
+      "Optimize payment validation queries in v2.4.1",
+      "Add query planner regression tests to CI/CD",
+      "Schedule post-mortem review"
+    ]
+  },
+  "evaluation_criteria": {
+    "timeline_accuracy": {
+      "description": "How accurately incident timeline matches gold timeline",
+      "metric": "% of gold timeline anchors correctly identified",
+      "target": ">= 85%"
+    },
+    "evidence_coverage": {
+      "description": "% of major claims backed by evidence citations",
+      "metric": "Claims with evidence / Total claims",
+      "target": ">= 95%"
+    },
+    "root_cause_correctness": {
+      "description": "Whether verified root cause matches gold root cause",
+      "metric": "Match score",
+      "target": "100%"
+    },
+    "false_positive_rate": {
+      "description": "% of unsubstantiated claims (hallucinations)",
+      "metric": "Unsupported claims / Total claims",
+      "target": "<= 5%"
+    },
+    "service_identification": {
+      "description": "Correctly identified all impacted services",
+      "metric": "Identified services / Gold services",
+      "target": "100%"
+    }
+  }
+}

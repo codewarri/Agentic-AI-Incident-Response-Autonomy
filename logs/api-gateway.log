@@ -1,0 +1,23 @@
+[2026-01-17 10:10:00] INFO: API Gateway initialized, worker pool: 32 threads
+[2026-01-17 10:10:15] INFO: Load balancer routing to payment-processor (healthy), cache-layer (healthy), database-primary (healthy)
+[2026-01-17 10:12:00] INFO: Request rate: 145 req/sec, queue depth: 5 items
+[2026-01-17 10:15:00] INFO: Payment endpoint traffic spike detected, queue depth: 8 items
+[2026-01-17 10:15:30] WARN: Processing latency elevated: 850ms p95 response time
+[2026-01-17 10:16:00] WARN: Queue depth increasing: 15 pending requests
+[2026-01-17 10:16:30] WARN: Timeout detected on downstream payment-processor service
+[2026-01-17 10:17:00] ERROR: Payment service responding with 502 errors, marking unhealthy
+[2026-01-17 10:17:15] ERROR: Fallback routing triggered - queuing requests for retry
+[2026-01-17 10:17:30] CRITICAL: Queue depth at 95 items, load shedding activated
+[2026-01-17 10:17:45] WARN: Rejecting 12% of new payment requests due to queue saturation
+[2026-01-17 10:18:00] ERROR: Payment processor still reporting 502, circuit breaker engaged
+[2026-01-17 10:18:15] WARN: Routing payment traffic to backup payment-processor-replica (degraded mode)
+[2026-01-17 10:18:30] INFO: Backup replica handling 60% of payment traffic
+[2026-01-17 10:18:45] INFO: Primary payment-processor coming back online
+[2026-01-17 10:19:00] INFO: Re-enabling primary payment-processor in load balancer
+[2026-01-17 10:19:15] INFO: Processing queued requests, queue depth: 45 items
+[2026-01-17 10:20:00] INFO: Queue depth reducing: 78 items remaining
+[2026-01-17 10:20:30] INFO: Response latency normalizing: 520ms p95
+[2026-01-17 10:21:00] INFO: Queue depth: 22 items, system recovering
+[2026-01-17 10:22:00] INFO: All queued requests processed
+[2026-01-17 10:22:30] INFO: Queue depth stable: 6 items, request rate normalized
+[2026-01-17 10:23:00] INFO: API Gateway fully recovered, all services healthy

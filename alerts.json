@@ -1,0 +1,82 @@
+[
+  {
+    "id": "alert_001",
+    "timestamp": "2026-01-17T10:15:00Z",
+    "severity": "critical",
+    "service": "payment-processor",
+    "message": "Payment processing latency exceeded 5s threshold",
+    "metric": "latency_p99"
+  },
+  {
+    "id": "alert_002",
+    "timestamp": "2026-01-17T10:18:00Z",
+    "severity": "critical",
+    "service": "payment-processor",
+    "message": "Error rate exceeded 10% threshold",
+    "metric": "error_rate"
+  },
+  {
+    "id": "alert_003",
+    "timestamp": "2026-01-17T10:22:00Z",
+    "severity": "high",
+    "service": "database-primary",
+    "message": "Database connection pool exhausted",
+    "metric": "connection_count"
+  },
+  {
+    "id": "alert_004",
+    "timestamp": "2026-01-17T10:25:00Z",
+    "severity": "high",
+    "service": "api-gateway",
+    "message": "High request queue depth detected",
+    "metric": "queue_depth"
+  },
+  {
+    "id": "alert_005",
+    "timestamp": "2026-01-17T10:28:00Z",
+    "severity": "critical",
+    "service": "payment-processor",
+    "message": "Critical: Payment service returned 502 errors",
+    "metric": "http_status_502"
+  },
+  {
+    "id": "alert_006",
+    "timestamp": "2026-01-17T10:35:00Z",
+    "severity": "medium",
+    "service": "notification-service",
+    "message": "Email delivery queue backlog increasing",
+    "metric": "queue_backlog"
+  },
+  {
+    "id": "alert_007",
+    "timestamp": "2026-01-17T10:42:00Z",
+    "severity": "critical",
+    "service": "database-primary",
+    "message": "CPU utilization 95% and climbing",
+    "metric": "cpu_usage"
+  },
+  {
+    "id": "alert_008",
+    "timestamp": "2026-01-17T11:00:00Z",
+    "severity": "high",
+    "service": "cache-layer",
+    "message": "Redis eviction rate spiked to 45%",
+    "metric": "eviction_rate"
+  },
+  {
+    "id": "alert_009",
+    "timestamp": "2026-01-17T11:05:00Z",
+    "severity": "medium",
+    "service": "api-gateway",
+    "message": "Slow query detected on audit logs",
+    "metric": "query_time"
+  },
+  {
+    "id": "alert_010",
+    "timestamp": "2026-01-17T11:15:00Z",
+    "severity": "critical",
+    "service": "payment-processor",
+    "message": "Automated rollback initiated - version mismatch detected",
+    "metric": "deployment_error"
+  }
+]
